@@ -1,0 +1,15 @@
+*.iml
+.gradle/
+/local.properties
+AppVeterinaria/local.properties
+.idea/
+.DS_Store
+**/build/
+**/.gradle/
+**/.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.ap_
+*.aab
