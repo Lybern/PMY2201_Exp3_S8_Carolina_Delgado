@@ -1,15 +1,15 @@
-# AppVeterinaria — Evaluación Sumativa Semana 8 (PMY2201)
+# AppVeterinaria — Actividad Sumativa Semana 8 (PMY2201)
 **Actividad:** Aplicando Android UI y conceptos fundamentales de Android  
 **Estudiante:** Carolina Delgado  
-**Asignatura:** Desarrollo de Aplicaciones Móviles I (PMY2201) — Duoc UC Online
+**Asignatura:** Desarrollo de Aplicaciones Móviles I (PMY2201)
 
-Aplicación Android para la gestión de una **Clínica Veterinaria** desarrollada en **Kotlin**, **Jetpack Compose** y **Material Theme 3**, integrando los cuatro componentes fundamentales de Android (**Activities**, **Service**, **Content Provider** y **Broadcast Receiver**), **Intents explícitos/implícitos e Intent Filters**, y consolidando las mejoras arquitectónicas de MVVM + SOLID retroalimentadas en la Semana 7.
+Aplicación Android para la gestión de una **Clínica Veterinaria** desarrollada en **Kotlin**, **Jetpack Compose** y **Material Theme 3**, integrando los cuatro componentes fundamentales de Android (**Activities**, **Service**, **Content Provider** y **Broadcast Receiver**), **Intents explícitos/implícitos e Intent Filters**, y consolidando la arquitectura MVVM + SOLID.
 
 ---
 
-## 1. Mejoras aplicadas según retroalimentación de Semana 7
+## 1. Mejoras de arquitectura respecto a Semana 7
 
-| Observación docente (Semana 7) | Mejora implementada (Semana 8) |
+| Aspecto mejorado | Implementación en Semana 8 |
 |---|---|
 | La vista creaba ViewModels pasando `ClienteRepositoryLocal` y `PedidoRepositoryLocal` directamente. | Se creó `VeterinariaApplication` + `AppContainer` + `VeterinariaViewModelFactory` (`di/AppContainer.kt`). Ninguna pantalla ni `Activity` importa repositorios concretos. |
 | La vista llamaba a `mainVm.refrescarDatos()` y `registroVm.refrescarDatos()` manualmente. | Los repositorios (`ClienteRepository`, `PedidoRepository`, `ProductoRepository`) exponen `StateFlow`. Los ViewModels combinan flujos reactivos y las pantallas se actualizan automáticamente con `collectAsState()`. Se eliminó `refrescarDatos()`. |

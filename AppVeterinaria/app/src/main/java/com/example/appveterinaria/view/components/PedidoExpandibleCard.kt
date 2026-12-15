@@ -248,7 +248,7 @@ fun PedidoExpandibleCard(
                     trackColor = SurfaceTabTrack
                 )
 
-                // Botones directos de acción (Actualizar / Cancelar) exigidos por la pauta
+                // Botones directos para actualizar estado o cancelar el pedido
                 if (pedido.estado.puedeAvanzar) {
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
