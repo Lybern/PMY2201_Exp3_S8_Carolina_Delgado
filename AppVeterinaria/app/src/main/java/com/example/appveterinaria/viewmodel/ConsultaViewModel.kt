@@ -22,7 +22,7 @@ class ConsultaViewModel(
     var categoriaActiva by mutableStateOf<CategoriaProducto?>(null)
         private set
 
-    var productos by mutableStateOf(productoRepository.obtenerTodos())
+    var productos by mutableStateOf<List<Producto>>(productoRepository.obtenerTodos())
         private set
 
     fun onBusquedaChange(nuevoTexto: String) {
