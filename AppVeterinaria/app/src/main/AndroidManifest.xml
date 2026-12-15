@@ -2,7 +2,31 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Permisos personalizados del Content Provider para compartir pedidos de forma segura -->
+    <permission
+        android:name="com.example.appveterinaria.permission.READ_PEDIDOS"
+        android:description="@string/perm_read_pedidos_desc"
+        android:label="@string/perm_read_pedidos_label"
+        android:protectionLevel="normal" />
+
+    <permission
+        android:name="com.example.appveterinaria.permission.WRITE_PEDIDOS"
+        android:description="@string/perm_write_pedidos_desc"
+        android:label="@string/perm_write_pedidos_label"
+        android:protectionLevel="normal" />
+
+    <uses-permission android:name="com.example.appveterinaria.permission.READ_PEDIDOS" />
+    <uses-permission android:name="com.example.appveterinaria.permission.WRITE_PEDIDOS" />
+
+    <!-- Permisos del sistema para BroadcastReceiver (red/Wi-Fi) y Service de notificaciones -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <application
+        android:name=".VeterinariaApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -11,6 +35,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppVeterinaria">
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -19,10 +44,34 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Service en segundo plano para notificaciones y sincronización de pedidos -->
+        <service
+            android:name=".service.PedidoNotificacionService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Content Provider para exponer y exportar pedidos con permisos explícitos -->
+        <provider
+            android:name=".provider.PedidosContentProvider"
+            android:authorities="com.example.appveterinaria.provider"
+            android:exported="true"
+            android:readPermission="com.example.appveterinaria.permission.READ_PEDIDOS"
+            android:writePermission="com.example.appveterinaria.permission.WRITE_PEDIDOS" />
+
+        <!-- Broadcast Receiver declarado con Intent Filter para eventos del sistema y pedidos -->
+        <receiver
+            android:name=".receiver.SistemaEventosReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.AIRPLANE_MODE_CHANGED" />
+                <action android:name="android.intent.action.BATTERY_LOW" />
+                <action android:name="com.example.appveterinaria.ACTION_PEDIDO_ACTUALIZADO" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

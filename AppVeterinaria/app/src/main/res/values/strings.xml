@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">AppVeterinaria</string>
+    <string name="titulo_nuevo_pedido">Nuevo Pedido Veterinario</string>
+    <string name="titulo_seguimiento_pedidos">Seguimiento de Pedidos</string>
+    <string name="perm_read_pedidos_label">Leer pedidos de AppVeterinaria</string>
+    <string name="perm_read_pedidos_desc">Permite consultar los pedidos veterinarios expuestos por el Content Provider.</string>
+    <string name="perm_write_pedidos_label">Escribir pedidos de AppVeterinaria</string>
+    <string name="perm_write_pedidos_desc">Permite insertar o actualizar pedidos en el Content Provider de la clínica.</string>
 </resources>
