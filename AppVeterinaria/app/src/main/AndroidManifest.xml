@@ -36,6 +36,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppVeterinaria">
 
+        <!-- Activity principal (LAUNCHER) -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -45,6 +46,37 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Activity 2: Formulario de pedido con Intent Filter ACTION_SEND (recibe texto desde otras apps) -->
+        <activity
+            android:name=".NuevoPedidoActivity"
+            android:exported="true"
+            android:label="@string/titulo_nuevo_pedido"
+            android:theme="@style/Theme.AppVeterinaria"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Activity 3: Seguimiento de pedidos con Intent Filter ACTION_VIEW (appveterinaria://pedido) -->
+        <activity
+            android:name=".SeguimientoPedidosActivity"
+            android:exported="true"
+            android:label="@string/titulo_seguimiento_pedidos"
+            android:theme="@style/Theme.AppVeterinaria"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="pedido"
+                    android:scheme="appveterinaria" />
             </intent-filter>
         </activity>
 
