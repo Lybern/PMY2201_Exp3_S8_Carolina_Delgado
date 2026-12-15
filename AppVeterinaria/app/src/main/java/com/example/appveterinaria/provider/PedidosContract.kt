@@ -11,8 +11,9 @@ import android.provider.BaseColumns
 object PedidosContract {
     const val AUTHORITY = "com.example.appveterinaria.provider"
     const val PATH_PEDIDOS = "pedidos"
+    const val CONTENT_URI_STRING = "content://$AUTHORITY/$PATH_PEDIDOS"
 
-    val CONTENT_URI: Uri = Uri.parse("content://$AUTHORITY/$PATH_PEDIDOS")
+    val CONTENT_URI: Uri by lazy { Uri.parse(CONTENT_URI_STRING) }
 
     const val CONTENT_TYPE = "vnd.android.cursor.dir/vnd.$AUTHORITY.$PATH_PEDIDOS"
     const val CONTENT_ITEM_TYPE = "vnd.android.cursor.item/vnd.$AUTHORITY.$PATH_PEDIDOS"

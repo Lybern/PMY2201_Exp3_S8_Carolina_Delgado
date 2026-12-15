@@ -3,27 +3,35 @@ package com.example.appveterinaria.viewmodel
 import com.example.appveterinaria.model.CategoriaProducto
 import com.example.appveterinaria.model.Producto
 import com.example.appveterinaria.repository.ProductoRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Repositorio falso en memoria para probar ConsultaViewModel sin emulador ni datos reales
- * (aplicación directa de DIP - D de SOLID y Lámina 28).
+ * Repositorio falso en memoria para probar ConsultaViewModel y NuevoPedidoViewModel (DIP).
  */
-private class ProductoRepositoryFalso : ProductoRepository {
-    private val datos = listOf(
-        Producto(1, "Consulta General", CategoriaProducto.CONSULTA, 25000.0),
-        Producto(2, "Vacuna Triple Felina", CategoriaProducto.VACUNA, 18500.0),
-        Producto(3, "Alimento Renal 3kg", CategoriaProducto.FARMACIA, 29900.0)
+internal class ProductoRepositoryFalso : ProductoRepository {
+    private val _productos = MutableStateFlow(
+        listOf(
+            Producto(1, "Consulta General", CategoriaProducto.CONSULTA, 25000.0),
+            Producto(2, "Vacuna Triple Felina", CategoriaProducto.VACUNA, 18500.0),
+            Producto(3, "Alimento Renal 3kg", CategoriaProducto.FARMACIA, 29900.0)
+        )
     )
+    override val productos: StateFlow<List<Producto>> = _productos.asStateFlow()
 
-    override fun obtenerTodos(): List<Producto> = datos
+    override fun obtenerTodos(): List<Producto> = _productos.value
+
+    override fun buscarPorId(productoId: Int): Producto? =
+        _productos.value.find { it.id == productoId }
 
     override fun buscar(texto: String, categoria: CategoriaProducto?): List<Producto> {
         val consulta = texto.trim()
-        return datos.filter { p ->
+        return _productos.value.filter { p ->
             val okCat = categoria == null || p.categoria == categoria
             val okTexto = consulta.isEmpty() ||
                 p.nombre.contains(consulta, ignoreCase = true) ||

@@ -73,4 +73,24 @@ class ValidacionesTest {
     fun validarMascota_datosCorrectos_retornaNull() {
         assertNull(Validaciones.validarMascota("Rocky", "5"))
     }
+
+    @Test
+    fun validarCantidadPedido_rechazaCeroFueraDeRangoYLetras() {
+        assertNotNull(Validaciones.validarCantidadPedido(""))
+        assertNotNull(Validaciones.validarCantidadPedido("0"))
+        assertNotNull(Validaciones.validarCantidadPedido("25"))
+        assertNotNull(Validaciones.validarCantidadPedido("abc"))
+        assertNull(Validaciones.validarCantidadPedido("1"))
+        assertNull(Validaciones.validarCantidadPedido("10"))
+    }
+
+    @Test
+    fun validarDireccionYObservaciones_validaLongitud() {
+        assertNotNull(Validaciones.validarDireccionDespacho(""))
+        assertNotNull(Validaciones.validarDireccionDespacho("Av 1"))
+        assertNull(Validaciones.validarDireccionDespacho("Av. Providencia 1420"))
+
+        assertNull(Validaciones.validarObservaciones("Sin observaciones"))
+        assertNotNull(Validaciones.validarObservaciones("x".repeat(201)))
+    }
 }
