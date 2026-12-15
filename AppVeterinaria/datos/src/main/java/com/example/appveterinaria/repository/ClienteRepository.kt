@@ -3,14 +3,20 @@ package com.example.appveterinaria.repository
 import com.example.appveterinaria.model.Cliente
 import com.example.appveterinaria.model.Mascota
 import com.example.appveterinaria.util.Seguridad
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * Contrato de acceso y gestión de Clientes y sus Mascotas (SRP / DIP).
+ * Expone StateFlow reactivos para que todos los ViewModels se actualicen solos sin refrescos manuales,
+ * y mantiene el modelo libre de simulaciones de espera de presentación (sin delayMs).
  */
 interface ClienteRepository {
+    val clientes: StateFlow<List<Cliente>>
+    val mascotas: StateFlow<List<Mascota>>
+
     fun obtenerTodos(): List<Cliente>
     fun obtenerMascotas(): List<Mascota>
     fun obtenerMascotasPorCliente(clienteId: String): List<Mascota>
@@ -25,8 +31,7 @@ interface ClienteRepository {
         nombreMascota: String,
         especie: String,
         raza: String,
-        edad: Int,
-        delayMs: Long = 1200L
+        edad: Int
     ): Pair<Cliente, Mascota>
 
     suspend fun agregarMascotaACliente(
@@ -34,28 +39,28 @@ interface ClienteRepository {
         nombreMascota: String,
         especie: String,
         raza: String,
-        edad: Int,
-        delayMs: Long = 1200L
+        edad: Int
     ): Mascota
 }
 
 /**
- * Implementación local en memoria de Clientes y Mascotas.
- * Al ser `object`, los registros hechos en RegistroViewModel son visibles al instante en MainViewModel.
+ * Implementación local en memoria de Clientes y Mascotas basada en StateFlow.
+ * Al exponer flujos observables, cualquier cambio realizado en una Activity o ViewModel
+ * se refleja automáticamente en el resto de la aplicación.
  */
 object ClienteRepositoryLocal : ClienteRepository {
 
-    private val clientesMemoria = mutableListOf<Cliente>()
-    private val mascotasMemoria = mutableListOf<Mascota>()
+    private val _clientes = MutableStateFlow<List<Cliente>>(emptyList())
+    override val clientes: StateFlow<List<Cliente>> = _clientes.asStateFlow()
+
+    private val _mascotas = MutableStateFlow<List<Mascota>>(emptyList())
+    override val mascotas: StateFlow<List<Mascota>> = _mascotas.asStateFlow()
 
     init {
         reiniciarDatosBase()
     }
 
     fun reiniciarDatosBase() {
-        clientesMemoria.clear()
-        mascotasMemoria.clear()
-
         val cliente1 = Cliente(
             id = "cli-001",
             nombre = "Carolina Delgado",
@@ -72,7 +77,6 @@ object ClienteRepositoryLocal : ClienteRepository {
             direccion = "Av. Apoquindo 845, Las Condes",
             contraseniaHash = Seguridad.hashContrasenia("vet2026")
         )
-        clientesMemoria.addAll(listOf(cliente1, cliente2))
 
         val mascota1 = Mascota(
             id = "mas-001",
@@ -90,18 +94,20 @@ object ClienteRepositoryLocal : ClienteRepository {
             edad = 2,
             dueno = cliente2
         )
-        mascotasMemoria.addAll(listOf(mascota1, mascota2))
+
+        _clientes.value = listOf(cliente1, cliente2)
+        _mascotas.value = listOf(mascota1, mascota2)
     }
 
-    override fun obtenerTodos(): List<Cliente> = clientesMemoria.toList()
+    override fun obtenerTodos(): List<Cliente> = _clientes.value
 
-    override fun obtenerMascotas(): List<Mascota> = mascotasMemoria.toList()
+    override fun obtenerMascotas(): List<Mascota> = _mascotas.value
 
     override fun obtenerMascotasPorCliente(clienteId: String): List<Mascota> =
-        mascotasMemoria.filter { it.dueno.id == clienteId }
+        _mascotas.value.filter { it.dueno.id == clienteId }
 
     override fun buscarPorId(clienteId: String): Cliente? =
-        clientesMemoria.find { it.id == clienteId }
+        _clientes.value.find { it.id == clienteId }
 
     override suspend fun registrarClienteYMascota(
         nombreDueno: String,
@@ -112,13 +118,10 @@ object ClienteRepositoryLocal : ClienteRepository {
         nombreMascota: String,
         especie: String,
         raza: String,
-        edad: Int,
-        delayMs: Long
-    ): Pair<Cliente, Mascota> = withContext(Dispatchers.IO) {
-        if (delayMs > 0) delay(delayMs)
-
+        edad: Int
+    ): Pair<Cliente, Mascota> {
         val correoLimpio = correo.trim()
-        val existeCorreo = clientesMemoria.any { it.correo.equals(correoLimpio, ignoreCase = true) }
+        val existeCorreo = _clientes.value.any { it.correo.equals(correoLimpio, ignoreCase = true) }
         if (existeCorreo) {
             throw IllegalArgumentException(
                 "Ya existe un cliente registrado con el correo $correoLimpio. Usa 'Dueño existente'."
@@ -140,9 +143,9 @@ object ClienteRepositoryLocal : ClienteRepository {
             dueno = nuevoCliente
         )
 
-        clientesMemoria.add(nuevoCliente)
-        mascotasMemoria.add(nuevaMascota)
-        Pair(nuevoCliente, nuevaMascota)
+        _clientes.update { it + nuevoCliente }
+        _mascotas.update { it + nuevaMascota }
+        return Pair(nuevoCliente, nuevaMascota)
     }
 
     override suspend fun agregarMascotaACliente(
@@ -150,12 +153,9 @@ object ClienteRepositoryLocal : ClienteRepository {
         nombreMascota: String,
         especie: String,
         raza: String,
-        edad: Int,
-        delayMs: Long
-    ): Mascota = withContext(Dispatchers.IO) {
-        if (delayMs > 0) delay(delayMs)
-
-        val dueno = clientesMemoria.find { it.id == clienteId }
+        edad: Int
+    ): Mascota {
+        val dueno = buscarPorId(clienteId)
             ?: throw IllegalArgumentException("El cliente seleccionado no existe.")
 
         val nuevaMascota = Mascota(
@@ -165,7 +165,7 @@ object ClienteRepositoryLocal : ClienteRepository {
             edad = edad,
             dueno = dueno
         )
-        mascotasMemoria.add(nuevaMascota)
-        nuevaMascota
+        _mascotas.update { it + nuevaMascota }
+        return nuevaMascota
     }
 }
