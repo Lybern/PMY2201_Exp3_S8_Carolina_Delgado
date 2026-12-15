@@ -107,4 +107,17 @@ adb logcat -s CicloVida PedidoService EventosSistema PedidosProvider
 
 ## 6. Evidencias visuales
 
-Las capturas de pantalla de la ejecución en emulador se almacenan en la carpeta [`evidencias/`](evidencias/).
+Las 12 capturas de la ejecución en emulador (`Pixel 5 · API 35`) y Android Studio se encuentran en [`evidencias/`](evidencias/):
+
+1. `01a_AndroidManifest_Activities_IntentFilters.jpg` — Declaración de las 3 Activities e Intent Filters (`MAIN/LAUNCHER`, `ACTION_SEND`, `ACTION_VIEW`).
+2. `01b_AndroidManifest_Service_Provider_Receiver.jpg` — Declaración de `PedidoNotificacionService`, `PedidosContentProvider` (con permisos `READ_PEDIDOS`/`WRITE_PEDIDOS`) y `SistemaEventosReceiver`.
+3. `02_MainActivity_UI_Material3.jpg` — Pantalla principal con logotipo vectorial, banner de `BroadcastReceiver`, resumen reactivo y estructura modular MVVM.
+4. `03_NuevoPedidoActivity_Validaciones.png` — Formulario de `NuevoPedidoActivity` con validaciones en tiempo real en `OutlinedTextField` y botón deshabilitado ante errores.
+5. `04a_NuevoPedido_Confirmado_Notificacion.png` — Confirmación de pedido con comprobante y notificación en segundo plano del `PedidoNotificacionService`.
+6. `04b_IntentImplicito_Compartir_y_IntentFilter.png` — Intent implícito `ACTION_SEND` (`createChooser`) y presencia de `AppVeterinaria` como destino válido del Intent Filter.
+7. `05a_Seguimiento_ContentProvider_y_Bitacora.jpg` — Consulta real de `PedidosContentProvider` vía `ContentResolver` y bitácora viva de `Service` + `BroadcastReceiver`.
+8. `05b_Seguimiento_LazyColumn_Actualizar_Cancelar.png` — Listado dinámico `LazyColumn` con filtros, progreso y botones de avanzar estado, cancelar, compartir y llamar.
+9. `06a_Service_Notificacion_SegundoPlano.png` — Notificación del sistema emitida por `PedidoNotificacionService` durante sincronización en segundo plano.
+10. `06b_BroadcastReceiver_ModoAvion.png` — Reacción en tiempo real de `SistemaEventosReceiver` al activar Modo Avión y sincronización reactiva de métricas por `StateFlow`.
+11. `07_Pruebas_Instrumentadas_Provider_IntentFilters.jpg` — Ejecución exitosa (`2/2 passed`, `BUILD SUCCESSFUL`) de `ComponentesAndroidInstrumentedTest` en `Pixel 5`.
+12. `08_UI_Responsiva_Horizontal.jpg` — Validación de adaptabilidad y diseño responsivo Material Theme 3 en orientación horizontal.
